@@ -29,6 +29,7 @@ const view = {
   pointer: { x: -1, y: -1 },
   hover: null,
   regions: [],
+  ripples: [],
 };
 
 let lastLive = '';
@@ -56,6 +57,7 @@ function restartGame() {
   view.pointer.x = -1;
   view.pointer.y = -1;
   view.hover = null;
+  view.ripples = [];
   canvas.style.cursor = 'default';
   sound.play('click');
   lastLive = '';
@@ -106,6 +108,10 @@ canvas.addEventListener('click', (ev) => {
   const p = toCanvas(ev);
   view.pointer.x = p.x;
   view.pointer.y = p.y;
+  if (state.phase === 'playing') {
+    view.ripples.push({ x: p.x, y: p.y, start: view.t });
+    view.ripples = view.ripples.filter((r) => view.t - r.start < 0.65);
+  }
   const hit = hitTest(view.regions, p.x, p.y);
   if (hit) handleAction(hit.action);
 });
@@ -142,6 +148,12 @@ window.addEventListener('keydown', (ev) => {
   if (key === 'h' || key === 'H' || key === '?') {
     ev.preventDefault();
     handleAction('hint');
+    return;
+  }
+  if (state.panel === 'alignment' && (key === 'ArrowLeft' || key === 'a' || key === 'A' || key === 'ArrowRight' || key === 'd' || key === 'D')) {
+    ev.preventDefault();
+    const delta = (key === 'ArrowLeft' || key === 'a' || key === 'A') ? -1 : 1;
+    handleAction('alignStep:' + delta);
     return;
   }
   if (state.panel === 'keypad') {
@@ -183,6 +195,20 @@ function frame(now) {
     view.t += dt / 1000;
     if (state.phase === 'playing' || state.phase === 'opening') {
       state.elapsedMs += dt;
+    }
+    if (state.phase === 'playing') {
+      state.sinceProgressMs = (state.sinceProgressMs || 0) + dt;
+    }
+    if (state.pickup) {
+      state.pickup.progress = Math.min(1, (state.pickup.progress || 0) + dt / 650);
+      if (state.pickup.progress >= 1) state.pickup = null;
+    }
+    if (state.celebrate) {
+      state.celebrate.t = (state.celebrate.t || 0) + dt / 1000;
+      if (state.celebrate.t >= 1.25) state.celebrate = null;
+    }
+    if (view.ripples.length) {
+      view.ripples = view.ripples.filter((r) => view.t - r.start < 0.65);
     }
     if (state.phase === 'opening') {
       state.doorAnim = Math.min(1, (state.doorAnim || 0) + dt / 1600);

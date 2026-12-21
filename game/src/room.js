@@ -17,7 +17,7 @@ export function drawRoom(ctx, state, t) {
   drawWindow(ctx, t);
   drawFloor(ctx);
   drawRug(ctx);
-  drawBookshelf(ctx);
+  drawBookshelf(ctx, state);
   drawClock(ctx, t);
   drawPainting(ctx);
   drawPegboard(ctx);

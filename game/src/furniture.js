@@ -1,7 +1,7 @@
 // Large furniture: the workbench with its drawers, tools and gears, and the exit door.
 import {
   rr, lin, rad, circle, ellipse, text, roundRectPath,
-  drawGear, drawBrassKey, easeOutCubic,
+  drawGear, drawBrassKey, drawLoreNote, easeOutCubic,
 } from './render.js';
 
 export function drawWorkbench(ctx, state, t) {
@@ -104,12 +104,14 @@ export function drawWorkbench(ctx, state, t) {
     ctx.stroke();
   }
 
-  // warm lamp glow over the bench
+  // warm lamp glow over the bench (with a gentle deterministic flicker)
+  const flicker = 0.88 + 0.08 * Math.sin(t * 11.7) + 0.04 * Math.sin(t * 27.3 + 1.4);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.max(0.35, Math.min(1, flicker));
   ctx.fillStyle = rad(ctx, 786, 408, 8, 200, [
-    [0, 'rgba(255,196,110,0.34)'],
-    [0.4, 'rgba(255,160,80,0.12)'],
+    [0, 'rgba(255,196,110,0.36)'],
+    [0.4, 'rgba(255,160,80,0.13)'],
     [1, 'rgba(255,150,70,0)'],
   ]);
   ctx.fillRect(560, 300, 440, 260);
@@ -176,12 +178,16 @@ export function drawWorkbench(ctx, state, t) {
   for (const [sx, sy] of [[688, 448], [698, 450], [742, 450], [676, 444]]) {
     circle(ctx, sx, sy, 2, '#c9d0d8', '#4a5058', 0.8);
   }
-  // notebook
+  // clockmaker's note
   ctx.save();
-  ctx.translate(806, 448);
-  ctx.rotate(-0.08);
-  rr(ctx, -22, -6, 44, 12, 2, '#e9d8b4', '#5b4630', 1.2);
-  rr(ctx, -20, -4, 40, 3, 1, 'rgba(90,70,45,0.35)');
+  if (state && !state.noteTaken) {
+    const np = 0.72 + 0.28 * Math.sin(t * 3.2);
+    ctx.fillStyle = rad(ctx, 806, 442, 4, 44, [[0, `rgba(255,228,160,${0.22 * np})`], [1, 'rgba(255,220,140,0)']]);
+    ctx.fillRect(770, 416, 76, 56);
+    drawLoreNote(ctx, 806, 442, 0.9, -0.08);
+  } else {
+    rr(ctx, 786, 441, 40, 10, 2, 'rgba(90,70,45,0.45)', 'rgba(40,28,18,0.5)', 1);
+  }
   ctx.restore();
 
   // desk lamp
@@ -212,6 +218,7 @@ export function drawWorkbench(ctx, state, t) {
   ctx.stroke();
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.max(0.35, Math.min(1, flicker));
   circle(ctx, 10, 14, 26, rad(ctx, 10, 14, 1, 28, [[0, 'rgba(255,220,150,0.85)'], [1, 'rgba(255,180,90,0)']]));
   ctx.restore();
   ctx.restore();

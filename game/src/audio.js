@@ -105,6 +105,16 @@ export class SoundEngine {
     this.tone(92, 0.3, { type: 'sine', gain: 0.13, slideTo: 60, delay: 0.03 });
   }
 
+  celebrate() {
+    const notes = [659.25, 830.61, 987.77, 1318.51];
+    notes.forEach((f, i) => {
+      this.tone(f, 0.3, { type: 'triangle', gain: 0.095, delay: i * 0.075 });
+      this.tone(f * 2, 0.2, { type: 'sine', gain: 0.03, delay: i * 0.075 + 0.015 });
+    });
+    this.noise(0.28, { gain: 0.03, freq: 3600, delay: 0.04 });
+    this.tone(92, 0.32, { type: 'sine', gain: 0.11, slideTo: 62, delay: 0.02 });
+  }
+
   door() {
     const ctx = this.ensure();
     if (!ctx) return;

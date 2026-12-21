@@ -209,6 +209,64 @@ export function drawBrassKey(ctx, cx, cy, s = 1, rot = 0) {
   ctx.restore();
 }
 
+export function drawMagnifier(ctx, cx, cy, s = 1, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 6 * s;
+  ctx.shadowOffsetY = 3 * s;
+  const brass = lin(ctx, -18 * s, -18 * s, 16 * s, 16 * s, [[0, '#fff0b8'], [0.45, '#d9a441'], [1, '#7a5418']]);
+  ctx.strokeStyle = '#7a4a18';
+  ctx.lineWidth = 7 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(8 * s, 8 * s);
+  ctx.lineTo(22 * s, 22 * s);
+  ctx.stroke();
+  ctx.strokeStyle = brass;
+  ctx.lineWidth = 4 * s;
+  ctx.beginPath();
+  ctx.moveTo(8 * s, 8 * s);
+  ctx.lineTo(22 * s, 22 * s);
+  ctx.stroke();
+  ctx.shadowColor = 'transparent';
+  ctx.save();
+  ctx.shadowColor = 'rgba(180,225,230,0.45)';
+  ctx.shadowBlur = 10 * s;
+  circle(ctx, -4 * s, -4 * s, 14 * s, lin(ctx, -16 * s, -16 * s, 10 * s, 10 * s, [[0, 'rgba(235,255,255,0.7)'], [0.5, 'rgba(140,205,215,0.45)'], [1, 'rgba(65,120,135,0.55)']]), '#5b3a10', 4 * s);
+  ctx.restore();
+  circle(ctx, -4 * s, -4 * s, 13 * s, null, brass, 3.2 * s);
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 1.8 * s;
+  ctx.beginPath();
+  ctx.arc(-4 * s, -4 * s, 8.5 * s, Math.PI * 1.05, Math.PI * 1.55);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawLoreNote(ctx, cx, cy, s = 1, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 6 * s;
+  ctx.shadowOffsetY = 3 * s;
+  rr(ctx, -18 * s, -13 * s, 36 * s, 26 * s, 2 * s, lin(ctx, -18 * s, -13 * s, 18 * s, 13 * s, [[0, '#f4e4bc'], [0.55, '#dcc594'], [1, '#b79b68']]), '#5b4630', 1.4 * s);
+  ctx.shadowColor = 'transparent';
+  rr(ctx, -18 * s, -13 * s, 8 * s, 26 * s, 2 * s, 'rgba(120,90,50,0.18)');
+  ctx.strokeStyle = 'rgba(85,62,38,0.55)';
+  ctx.lineWidth = 1.2 * s;
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(-6 * s, (-7 + i * 5) * s);
+    ctx.lineTo((12 - (i % 2) * 4) * s, (-7 + i * 5) * s);
+    ctx.stroke();
+  }
+  circle(ctx, 10 * s, 8 * s, 3.5 * s, '#b33a2e', '#5b1a14', 1 * s);
+  ctx.restore();
+}
+
 // ---------------------------------------------------------------- environment
 
 export function drawWall(ctx) {

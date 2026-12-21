@@ -1,7 +1,7 @@
 // Wall fixtures: bookshelf, pendulum clock, painting, pegboard, safe and keypad.
 import {
   rr, lin, rad, circle, ellipse, text, roundRectPath,
-  drawGear, drawMasterCog, drawBrassKey,
+  drawGear, drawMasterCog, drawBrassKey, drawMagnifier,
 } from './render.js';
 
 const PALETTE = [
@@ -17,7 +17,7 @@ const CRIMSON = { light: '#d45a4a', mid: '#a52f2f', dark: '#651919' };
 const TEAL = { light: '#4fc7bf', mid: '#1f8f8a', dark: '#0f5552' };
 const GOLD = { light: '#f0bd55', mid: '#c98a1e', dark: '#7a4d0d' };
 
-export function drawBookshelf(ctx) {
+export function drawBookshelf(ctx, state) {
   rr(ctx, 276, 122, 172, 440, 8, 'rgba(0,0,0,0.4)');
   rr(ctx, 270, 118, 168, 430, 4, '#1a100b');
 
@@ -99,11 +99,32 @@ export function drawBookshelf(ctx) {
     book(x, 462 - h, w, h, i);
   }
 
-  // shelf 5 — box, scrolls and a jar of gears
-  rr(ctx, 290, 500, 58, 38, 3, lin(ctx, 0, 500, 0, 538, [[0, '#7a4f2c'], [1, '#3c2413']]), '#1b0f09', 2);
-  rr(ctx, 312, 510, 16, 16, 2, null, '#c2913c', 2);
-  ctx.fillStyle = '#c2913c';
-  ctx.fillRect(318, 516, 4, 4);
+  // shelf 5 — locked compartment, scrolls and a jar of gears
+  const unlocked = !!(state && state.compartmentUnlocked);
+  if (unlocked) {
+    rr(ctx, 288, 498, 62, 40, 3, '#120b07', '#1b0f09', 2);
+    ctx.save();
+    rr(ctx, 288, 498, 62, 40, 3);
+    ctx.clip();
+    if (!(state && state.magnifierTaken)) {
+      ctx.fillStyle = rad(ctx, 321, 518, 4, 34, [[0, 'rgba(190,235,240,0.32)'], [1, 'rgba(190,235,240,0)']]);
+      ctx.fillRect(288, 498, 62, 40);
+      drawMagnifier(ctx, 320, 518, 0.62, 0.1);
+    } else {
+      text(ctx, 'empty', 320, 520, 'italic 9px Georgia', 'rgba(220,200,160,0.45)', 'center', 'middle');
+    }
+    ctx.restore();
+    rr(ctx, 276, 496, 16, 44, 2, lin(ctx, 0, 496, 0, 540, [[0, '#7a4f2c'], [1, '#3c2413']]), '#1b0f09', 1.5);
+  } else {
+    rr(ctx, 290, 498, 58, 40, 3, lin(ctx, 0, 498, 0, 538, [[0, '#7a4f2c'], [0.5, '#5a3620'], [1, '#3c2413']]), '#1b0f09', 2);
+    rr(ctx, 295, 503, 48, 30, 2, null, 'rgba(255,215,160,0.18)', 1.2);
+    rr(ctx, 312, 509, 14, 18, 2, lin(ctx, 0, 509, 0, 527, [[0, '#ffe9a8'], [0.5, '#c9963e'], [1, '#6b4712']]), '#3a240c', 1.2);
+    circle(ctx, 319, 522, 2.2, '#2a180c');
+    ctx.fillStyle = '#2a180c';
+    ctx.fillRect(318.2, 522, 1.6, 4);
+    rr(ctx, 306, 507, 26, 7, 2, 'rgba(20,12,8,0.75)', 'rgba(240,205,120,0.45)', 0.8);
+    text(ctx, 'LOCK', 319, 511, 'bold 5.5px Verdana', '#ffe9b0', 'center', 'middle');
+  }
   for (const [sx, sh] of [[364, 40], [378, 44], [392, 36]]) {
     rr(ctx, sx, 538 - sh, 11, sh, 3, lin(ctx, sx, 0, sx + 11, 0, [[0, '#f0deb8'], [0.5, '#cbb181'], [1, '#8a7550']]), '#4d3c25', 1.2);
     ellipse(ctx, sx + 5.5, 538 - sh, 5.5, 3, '#e8d4ab', '#4d3c25', 1.2);
@@ -557,7 +578,21 @@ export function drawPegboard(ctx) {
 }
 
 export function drawSafe(ctx, state, t) {
+  const powered = !!state.safePowered;
   ellipse(ctx, 1014, 576, 78, 14, 'rgba(0,0,0,0.5)');
+  // power cable from the safe up toward the keypad
+  ctx.save();
+  ctx.strokeStyle = powered ? 'rgba(255,205,110,0.55)' : 'rgba(120,100,75,0.5)';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(1014, 418);
+  ctx.lineTo(1014, 398);
+  ctx.bezierCurveTo(1014, 382, 1034, 386, 1034, 370);
+  ctx.stroke();
+  ctx.strokeStyle = powered ? 'rgba(255,235,170,0.75)' : 'rgba(60,45,32,0.7)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.restore();
   rr(ctx, 958, 568, 20, 12, 2, '#241812', '#0e0906', 1.5);
   rr(ctx, 1052, 568, 20, 12, 2, '#241812', '#0e0906', 1.5);
 
@@ -577,8 +612,11 @@ export function drawSafe(ctx, state, t) {
   if (!state.safeSolved) {
     rr(ctx, 962, 448, 104, 110, 4, null, 'rgba(8,12,10,0.55)', 2);
     // dial
-    circle(ctx, 992, 496, 31, lin(ctx, 961, 465, 1023, 527, [[0, '#ffe9a8'], [0.3, '#d9a441'], [0.62, '#946422'], [1, '#4d3110']]), '#2f1c08', 2.5);
-    circle(ctx, 992, 496, 24, rad(ctx, 986, 489, 4, 28, [[0, '#4b5a50'], [1, '#1c2822']]), '#6b4712', 2);
+    const dialEdge = powered
+      ? lin(ctx, 961, 465, 1023, 527, [[0, '#ffe9a8'], [0.3, '#d9a441'], [0.62, '#946422'], [1, '#4d3110']])
+      : lin(ctx, 961, 465, 1023, 527, [[0, '#8b918c'], [0.4, '#5a625d'], [1, '#272e2b']]);
+    circle(ctx, 992, 496, 31, dialEdge, '#2f1c08', 2.5);
+    circle(ctx, 992, 496, 24, rad(ctx, 986, 489, 4, 28, powered ? [[0, '#4b5a50'], [1, '#1c2822']] : [[0, '#2f3633'], [1, '#131816']]), '#6b4712', 2);
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
       ctx.strokeStyle = 'rgba(240,215,150,0.7)';
@@ -603,9 +641,19 @@ export function drawSafe(ctx, state, t) {
     ];
     for (const b of cols) {
       circle(ctx, b.x, b.y, 8.5, '#241812', '#0c0705', 1.5);
+      ctx.save();
+      if (!powered) ctx.globalAlpha = 0.24;
       circle(ctx, b.x, b.y, 6.5, rad(ctx, b.x - 2, b.y - 2, 0.5, 7, [[0, b.c.light], [0.55, b.c.mid], [1, b.c.dark]]), b.c.dark, 1);
-      circle(ctx, b.x - 2, b.y - 2, 1.8, 'rgba(255,255,255,0.6)');
+      if (powered) circle(ctx, b.x - 2, b.y - 2, 1.8, 'rgba(255,255,255,0.6)');
+      ctx.restore();
     }
+    ctx.save();
+    if (powered) {
+      ctx.shadowColor = 'rgba(120,255,150,0.9)';
+      ctx.shadowBlur = 8;
+    }
+    circle(ctx, 992, 463, 3.2, powered ? '#7dff9e' : '#8a2f25', '#0c0705', 1);
+    ctx.restore();
     rr(ctx, 978, 536, 34, 8, 4, lin(ctx, 0, 536, 0, 544, [[0, '#ffe9a8'], [0.5, '#c9963e'], [1, '#6b4712']]), '#3a240c', 1.5);
     circle(ctx, 980, 540, 6, '#d9a441', '#3a240c', 1.5);
     rr(ctx, 1060, 458, 8, 16, 2, '#b98a34', '#3a240c', 1.2);
